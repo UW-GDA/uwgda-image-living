@@ -1,4 +1,4 @@
-name: base
+name: uwgda
 channels:
   - conda-forge
 dependencies:
