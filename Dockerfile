@@ -1,5 +1,5 @@
 # Dockerfile
-FROM jupyter/minimal-notebook:latest
+FROM quay.io/jupyter/minimal-notebook:python-3.12
 
 ENV PROJ_LIB=/opt/conda/share/proj/
 # Install system dependencies
