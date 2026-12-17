@@ -1,5 +1,8 @@
 # Dockerfile
-FROM jupyter/minimal-notebook:latest
+# Base: Jupyter Docker Stacks minimal-notebook, pinned by date tag and digest.
+# The Docker Stacks are published on quay.io; the Docker Hub copies stopped updating in October 2023.
+# This tag provides Python 3.14, JupyterLab 4.7 and JupyterHub 6.2 on Ubuntu 26.04.
+FROM quay.io/jupyter/minimal-notebook:2026-12-15@sha256:3146adc11236d1f43d50bbe6d0a870b6ae9a237b7961121ff12bded1b476bdbd
 
 ENV PROJ_LIB=/opt/conda/share/proj/
 # Install system dependencies
