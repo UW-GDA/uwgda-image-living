@@ -1,47 +1,91 @@
-name: Create and publish Docker image
+name: Build and publish course image
 
+# Pushes and pull requests only build the image; nothing is pushed to a registry.
+# Publishing to ghcr.io happens only when this workflow is run by hand
+# (Actions tab -> "Build and publish course image" -> Run workflow) with a tag,
+# e.g. 2027.01, and only from the UW-GDA/uwgda-image-2027 repository.
+# A new ghcr.io package is private by default; check its visibility under the
+# organization's Packages after the first publish.
 on:
   push:
-    branches: ['main']
+    branches: ['**']
   pull_request:
-    branches: ['main']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag to publish (e.g. 2027.01)'
+        required: true
+        type: string
 
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  IMAGE: ghcr.io/uw-gda/uwgda-image-2027
 
 jobs:
-  build-and-push-image:
+  build:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image (not pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: course-image:test
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'UW-GDA/uwgda-image-2027'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-      
     steps:
+      - name: Validate tag input
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]] || [ "$TAG" = "latest" ]; then
+            echo "Invalid tag '$TAG': use something like 2027.01 (not 'latest')"; exit 1
+          fi
+
       - name: Checkout repository
-        uses: actions/checkout@v4
-        
-      - name: Log in to the Container registry
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@65b78e6e13532edd9afa3aa52ac7964289d1a9c1
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Extract metadata (tags, labels) for Docker
-        id: meta
-        uses: docker/metadata-action@9ec57ed1fcdbf14dcef7dfbe97b2010124a938b7
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha
-          
-      - name: Build and push Docker image
-        uses: docker/build-push-action@3b5e8027fcad23fda98b2e3ac259d8d67585f671
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          push: false
+          load: true
+          tags: ${{ env.IMAGE }}:${{ inputs.tag }}
+          # the source label links the ghcr.io package to this repository
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ inputs.tag }}
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          docker push "${IMAGE}:${TAG}"
+          echo "Published ${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
+          docker image inspect --format '{{index .RepoDigests 0}}' "${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
