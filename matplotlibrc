@@ -1,0 +1,6 @@
+# Course-wide matplotlib defaults (the image sets MATPLOTLIBRC to this file).
+#
+# Resample images before colour-mapping them, as matplotlib did before 3.10.
+# The newer default ("auto") colour-maps the full-resolution array first, which
+# needs about 3 GB to draw one Landsat band and kills a 4 GB JupyterHub kernel.
+image.interpolation_stage: data

@@ -23,3 +23,10 @@ COPY environment.yml /tmp/environment.yml
 # Create conda environment
 RUN mamba env update -n base -f /tmp/environment.yml && \
     mamba clean --all -f -y
+
+# Course-wide matplotlib defaults (see the comment in the file).
+COPY matplotlibrc /opt/conda/etc/matplotlibrc
+ENV MATPLOTLIBRC=/opt/conda/etc/matplotlibrc
+
+# Course-wide IPython defaults that keep kernel memory down (see the comments in the file).
+COPY ipython_config.py /opt/conda/etc/ipython/ipython_config.py
