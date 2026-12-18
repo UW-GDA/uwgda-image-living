@@ -17,11 +17,22 @@ RUN apt-get update && \
 # Switch back to jovyan user
 USER ${NB_UID}
 
-# Copy environment.yml
-COPY environment.yml /tmp/environment.yml
-
-# Create conda environment
-RUN mamba env update -n base -f /tmp/environment.yml && \
+# Install the course environment into the base conda environment.
+# Default: install the exact package set recorded in the lock files, so a rebuild
+# gives the same environment. ENV_SOURCE=yml solves environment.yml again instead
+# (used by scripts/relock.sh when packages are added or updated).
+ARG ENV_SOURCE=lock
+COPY environment.yml conda-linux-64.lock pip.lock.txt /tmp/
+# conda (not mamba) applies an explicit lock exactly, replacing packages the base
+# image already has at other versions; the build fails if the result differs.
+RUN if [ "${ENV_SOURCE}" = "lock" ]; then \
+        conda install -y -n base --file /tmp/conda-linux-64.lock && \
+        conda list --explicit --md5 -n base | grep '^https' | sort > /tmp/installed.txt && \
+        grep '^https' /tmp/conda-linux-64.lock | sort | diff - /tmp/installed.txt && \
+        pip install --no-deps --no-cache-dir -r /tmp/pip.lock.txt ; \
+    else \
+        mamba env update -n base -f /tmp/environment.yml ; \
+    fi && \
     mamba clean --all -f -y
 
 # Course-wide matplotlib defaults (see the comment in the file).

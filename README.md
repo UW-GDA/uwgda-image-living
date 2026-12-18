@@ -26,14 +26,33 @@ docker compose up
 
 ## Contents
 * `Dockerfile`: starts from a Jupyter Docker Stacks `minimal-notebook` image, pinned by date tag and digest
-* `environment.yml`: conda packages, installed into the `base` environment
+* `environment.yml`: the conda packages we ask for, with pinned versions
+* `conda-linux-64.lock` and `pip.lock.txt`: the exact, complete package set (including all dependencies) that the image is built from, so that a rebuild gives the same environment
+* `scripts/relock.sh`: solves `environment.yml` again and rewrites the lock files
+* `tests/`: a quick smoke test of a built image, and a script that runs the course notebooks inside it
 * `apt.txt`: system packages
 * `matplotlibrc` and `ipython_config.py`: course-wide defaults that keep kernel memory use down on the 4 GB JupyterHub servers (see the comments in each file)
 
 ## Modifying the environment
-1. Update `environment.yml` to add/remove conda packages
-2. Update `apt.txt` to add/remove system packages
-3. Commit and push. GitHub Actions builds the image to check that it still builds, but does not publish it.
+1. Update `environment.yml` to add/remove conda packages, or change their versions
+2. Run `scripts/relock.sh` (needs Docker) to solve the environment and rewrite the lock files. Review the diff of the lock files.
+3. Update `apt.txt` to add/remove system packages
+4. Build and test locally (see below)
+5. Commit and push. GitHub Actions builds the image and runs the smoke test, but does not publish it.
+
+## Testing
+```bash
+docker build -t course-image:test .
+tests/smoke_test.sh course-image:test
+```
+
+To run the demo notebooks from a clone of the course book inside the image, each limited to 4 GB of memory like a JupyterHub server:
+
+```bash
+tests/run_book_notebooks.sh course-image:test /path/to/GDA_Wi27_jupyterbook /path/to/output_dir
+```
+
+Results are written to `results.jsonl` in the output directory. Notebooks can also be listed individually (see the comments in the script). Some notebooks need API keys in the home directory, which can be mounted with `DOCKER_RUN_ARGS`.
 
 ## Publishing a release
 1. On GitHub, go to Actions > "Build and publish course image" > Run workflow

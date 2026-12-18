@@ -1,0 +1,2 @@
+# PyPI packages installed on top of conda-linux-64.lock (without dependencies: those are all in the conda lock)
+scikit-gstat==1.0.27
