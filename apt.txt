@@ -7,3 +7,4 @@ nano
 man
 manpages
 unzip
+zip
