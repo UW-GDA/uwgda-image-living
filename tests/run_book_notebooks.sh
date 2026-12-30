@@ -22,10 +22,10 @@ chmod a+rwx "$OUT"
 DEFAULT=(
   01_Github_Python/01_demo_python.ipynb
   01_Github_Python/geospatial_gallery.ipynb
-  02_NumPy_Pandas_Matplotlib/02_demo_numpy_pandas.ipynb
-  02_NumPy_Pandas_Matplotlib/02_demo_matplotlib.ipynb
-  03_Vector1_Geopandas_CRS_Proj/03_demo_geopandas_crs.ipynb
-  03_Vector1_Geopandas_CRS_Proj/03_demo_projection_tradeoffs.ipynb
+  02_Core_Python_Modules/02_demo_numpy_pandas.ipynb
+  02_Core_Python_Modules/02_demo_matplotlib.ipynb
+  03_Vector1/03_demo_geopandas_crs.ipynb
+  03_Vector1/03_demo_projection_tradeoffs.ipynb
   04_Raster1/04_demo_download.ipynb
   04_Raster1/04_demo_array_masking.ipynb
   04_Raster1/04_demo_raster_packages_gdal.ipynb
@@ -40,9 +40,9 @@ DEFAULT=(
   08_Geostatistics/08_demo_download.ipynb
   08_Geostatistics/08_demo.ipynb
   08_Geostatistics/08_demo_timestamps.ipynb
-  09_Advanced_workflows/09_demo_package_development.ipynb
-  09_Advanced_workflows/09_demo_stac.ipynb
-  09_Advanced_workflows/09_demo_dask.ipynb
+  09_Advanced_Workflows/09_demo_package_development.ipynb
+  09_Advanced_Workflows/09_demo_stac.ipynb
+  09_Advanced_Workflows/09_demo_dask.ipynb
 )
 if [ $# -gt 0 ]; then NBS=("$@"); else NBS=("${DEFAULT[@]}"); fi
 
