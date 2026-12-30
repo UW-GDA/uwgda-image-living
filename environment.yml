@@ -68,6 +68,7 @@ dependencies:
   - splot==1.1.7
   - sqlite==3.55.0
   - tqdm==4.70.1
+  - vega_datasets==0.9.0  # sample data used by the Python Data Science Handbook notebooks (02 prep reading)
   - xarray-spatial==0.10.20
   - xee==0.1.2
   - xeofs==3.0.10  # 07_demo_pca_eof

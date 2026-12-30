@@ -20,7 +20,7 @@ fiona folium fsspec gcsfs osgeo.gdal geojson geopandas geoviews h5py holoviews h
 ipyleaflet ipympl ipywidgets jupyter_server_proxy matplotlib matplotlib_scalebar nbgitpuller numpy
 odc.stac pandas panel PIL planetary_computer pyogrio pyproj pystac rasterio rasterstats rio_cogeo
 rioxarray requests s3fs sklearn skimage scipy sqlite3 seaborn shapely xrspatial zarr
-easysnowdata pooch esda libpysal splot pytest skgstat osmnx xeofs jupyter_resource_usage ee xee""".split()
+easysnowdata pooch esda libpysal splot pytest skgstat osmnx xeofs jupyter_resource_usage ee xee vega_datasets""".split()
 failed = []
 for m in mods:
     try:
